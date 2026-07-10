@@ -1,0 +1,9 @@
+[package]
+name = "bendian-cli"
+version = "0.1.0"
+edition = "2021"
+authors = ["Claire Ellis"]
+license = "MIT"
+description = "Convert integer hex values between big and little endian byte order."
+
+[dependencies]
