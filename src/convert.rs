@@ -68,3 +68,63 @@ pub fn convert(input: &str, to: Endian) -> Result<String, String> {
     };
     Ok(format_hex(value, parsed.width))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_four_byte_value() {
+        let parsed = parse_hex("0x12345678").unwrap();
+        assert_eq!(parsed.value, 0x12345678);
+        assert_eq!(parsed.width, 4);
+    }
+
+    #[test]
+    fn parses_underscores_and_prefix() {
+        let parsed = parse_hex("0X0000_0e10").unwrap();
+        assert_eq!(parsed.value, 0x00000e10);
+        assert_eq!(parsed.width, 4);
+    }
+
+    #[test]
+    fn rejects_odd_digit_count() {
+        assert!(parse_hex("0x123").is_err());
+    }
+
+    #[test]
+    fn rejects_missing_prefix() {
+        assert!(parse_hex("1234").is_err());
+    }
+
+    #[test]
+    fn swaps_four_bytes() {
+        assert_eq!(swap_endian(0x12345678, 4), 0x78563412);
+    }
+
+    #[test]
+    fn swaps_single_byte() {
+        assert_eq!(swap_endian(0xab, 1), 0xab);
+    }
+
+    #[test]
+    fn formats_with_leading_zeroes() {
+        assert_eq!(format_hex(0x00000e10, 4), "0x00000e10");
+    }
+
+    #[test]
+    fn converts_to_little_endian() {
+        assert_eq!(convert("0x12345678", Endian::Little).unwrap(), "0x78563412");
+    }
+
+    #[test]
+    fn converts_to_big_endian_without_swapping() {
+        assert_eq!(convert("0x12345678", Endian::Big).unwrap(), "0x12345678");
+    }
+
+    #[test]
+    fn rejects_value_wider_than_sixteen_bytes() {
+        let too_wide = format!("0x{}", "1".repeat(34));
+        assert!(parse_hex(&too_wide).is_err());
+    }
+}
